@@ -156,6 +156,43 @@ Set `b=5` so everything is fine:
    1
 
 
+Validating objects with lazy properties
+---------------------------------------
+
+Schema validation reads each field's value from the object. If a field
+corresponds to a Python property, its getter runs even when the field is
+optional. For example, validating a document can load its entire contents.
+
+If you only need to validate metadata, define a separate schema for it:
+
+.. doctest::
+
+   >>> class IMetadata(zope.interface.Interface):
+   ...     title = zope.schema.TextLine()
+   >>> class IDocument(IMetadata):
+   ...     data = zope.schema.Bytes(required=False)
+   >>> class Document:
+   ...     title = 'Report'
+   ...     loaded = False
+   ...
+   ...     @property
+   ...     def data(self):
+   ...         self.loaded = True
+   ...         return b'Contents'
+   >>> document = Document()
+   >>> zope.schema.getValidationErrors(IMetadata, document)
+   []
+   >>> document.loaded
+   False
+   >>> zope.schema.getValidationErrors(IDocument, document)
+   []
+   >>> document.loaded
+   True
+
+Validation against ``IMetadata`` skips both the ``data`` field and any
+invariants defined only on ``IDocument``.
+
+
 Compare ValidationError
 -----------------------
 

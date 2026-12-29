@@ -5,7 +5,8 @@
 8.3 (unreleased)
 ================
 
-- Nothing changed yet.
+- Document how to validate metadata without loading lazy properties.
+  See `issue 127 <https://github.com/zopefoundation/zope.schema/issues/127>`_.
 
 
 8.2 (2026-11-25)
